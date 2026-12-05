@@ -41,7 +41,7 @@ jobs:
       # values against the live sources and checks the README's
       # presence substrings against them. No self-package entry here:
       # this package's version is machine-owned.
-      EXPECT_PACKAGES: opencode-plugin-openspec@0.1.4,@moyaspace/openspec-superpowers-opencode@1.1.1,@lininn/openflow@0.5.2
+      EXPECT_PACKAGES: opencode-plugin-openspec@0.1.4,@moyaspace/openspec-superpowers-opencode@1.1.2,@lininn/openflow@0.5.2
       ABSENT_PACKAGES: opencode-openspec
       SINGLE_COMMIT_REPO: AngDrew/opencode-openspec@2026-02-01
     steps:
