@@ -1,4 +1,4 @@
-# managed-by: oh-my-openspec@2.1.1
+# managed-by: oh-my-openspec@2.3.0
 name = "omos-implementer"
 description = """
 Execute exactly one task group from tasks.md and report evidence."""

@@ -2,7 +2,7 @@
 // scripts/sync-vendor.mjs --check. A fresh render into a temp directory
 // must be byte-identical to the committed plugins/oh-my-openspec/ tree,
 // so editing a single-source asset without re-running `make codex` (and
-// committing) fails the suite naming the drifted files. The twelve
+// committing) fails the suite naming the drifted files. The
 // vendored upstream skills additionally track the vendor tree itself:
 // each bundled copy's BODY (post-frontmatter bytes) must equal its
 // vendor/openspec/skills/ source, so one vendor sync refreshes both
@@ -39,8 +39,8 @@ const repoRoot = join(import.meta.dirname, "..");
 const committedBundle = join(repoRoot, "plugins", "oh-my-openspec");
 const vendorSkillsRoot = join(repoRoot, "vendor", "openspec", "skills");
 
-// The design.md §1 tree, pinned: exactly 32 files — nineteen skills
-// (seven flow-family including the omos-archive wrapper, twelve vendored
+// The bundle tree, pinned: exactly 33 files — twenty skills
+// (seven flow-family including the omos-archive wrapper, thirteen vendored
 // upstream), seven role TOMLs, two manifests, four asset files
 // (mcp-server.mjs with its sibling openspec-core.ts copy,
 // install-agents.mjs, and the catalog icon).
@@ -77,6 +77,7 @@ const EXPECTED_FILES: readonly string[] = [
   "skills/openspec-sync-specs/SKILL.md",
   "skills/openspec-update-change/SKILL.md",
   "skills/openspec-verify-change/SKILL.md",
+  "skills/openspec/SKILL.md",
 ];
 
 // The spec-permitted plugin.json fields, and nothing else: no commands,
@@ -182,7 +183,7 @@ after(() => {
 });
 
 describe("renderBundle", () => {
-  it("writes exactly the design.md §1 tree — 32 files", () => {
+  it("writes exactly the expected bundle tree — 33 files", () => {
     assert.deepEqual(freshFiles, [...EXPECTED_FILES]);
     assert.deepEqual(listFiles(freshDir), [...EXPECTED_FILES]);
   });
@@ -343,13 +344,13 @@ describe("renderBundle", () => {
 });
 
 describe("Vendored bundle copies track the vendor tree", () => {
-  it("twelve vendored skills ship, one SKILL.md per vendored dir", () => {
+  it("thirteen vendored skills ship, one SKILL.md per vendored dir", () => {
     assertCommittedBundleExists();
     const dirs = vendoredSkillDirs();
     assert.equal(
       dirs.length,
-      12,
-      "exactly twelve vendored upstream skills (design.md §1)",
+      13,
+      "exactly thirteen vendored upstream skills",
     );
     const committed = listFiles(committedBundle);
     for (const dir of dirs) {
