@@ -1,17 +1,9 @@
-## What
+## Summary
 
-<one paragraph: the change in user-visible terms>
+Describe the change and its motivation.
 
-## Why
+## Verification
 
-<one paragraph — or one line `Closes #42, #57` / `Change: openspec/changes/<id>`>
+- [ ] `npm ci && make fmt && make check`
 
-## Verified
-
-- `<command>` → <decisive output line>
-
-## Look here first
-
-<the riskiest hunk, one line — or `none — mechanical change`>
-
-<!-- Never restate the diff. Verified lines are commands actually run in this session. -->
+Include relevant output and explain any checks that were not run.
