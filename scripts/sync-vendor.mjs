@@ -48,7 +48,7 @@ if (typeof binField !== "string") {
 }
 const cliBin = join(pkgDir, binField);
 
-// Explicit workflow list (core + extended) so all 12 skills render.
+// Explicit workflow list (core + extended) so every workflow skill renders.
 const ALL_WORKFLOWS = [
   "propose",
   "explore",

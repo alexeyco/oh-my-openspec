@@ -12,7 +12,7 @@ import {
   archiveSkillId,
 } from "../core/prompts.ts";
 
-/** The five flow skills rendered for Codex (design.md §1, §3). */
+/** The five flow skills rendered for Codex (building-block-view.md §5.4, crosscutting-concepts.md §8.7). */
 export const FLOW_SKILL_IDS: readonly string[] = [
   "omos-init",
   "omos-plan",
@@ -24,7 +24,7 @@ export const FLOW_SKILL_IDS: readonly string[] = [
 /**
  * Host-adaptation header prepended to every rendered flow skill body.
  * `<id>` is interpolated to the skill id; every other byte is pinned in
- * design.md §3 of the add-codex-cli-support change.
+ * docs/architecture/crosscutting-concepts.md §8.7.
  */
 export const CODEX_SKILL_HEADER = `> Codex host adaptation (generated from skills/<id>/SKILL.md — source of truth stays there):
 > - Dispatch roles with \`spawn_agent\` / \`send_input\` / \`wait_agent\` / \`close_agent\`. Subagents are asynchronous (default up to 6 concurrent threads), so a wave is one batch of \`spawn_agent\` calls followed by \`wait_agent\` collection — never poll.
@@ -33,7 +33,7 @@ export const CODEX_SKILL_HEADER = `> Codex host adaptation (generated from skill
 > - Roles run from \`~/.codex/agents/omos-*.toml\`. If \`spawn_agent\` reports an unknown agent, stop and tell the user to run \`$oh-my-openspec:omos-setup\` once.`;
 
 /**
- * Slash-alias text the Codex bundle must not advertise (design.md §5 —
+ * Slash-alias text the Codex bundle must not advertise (ADR 0005 —
  * the invocation surface is `$oh-my-openspec:omos-*` mentions and the /skills picker
  * only). This constant is the detection pattern for that ban, not an
  * advertisement: descriptions are checked against it after their
@@ -56,8 +56,8 @@ export interface SkillSubstitution {
  * cannot fix), each replaced by its Codex-native equivalent. A key that
  * vanishes from its source fails the render — editing skills/ can
  * never silently drop a Codex adaptation. Keys are byte-verbatim from
- * the sources and pinned in design.md §3 of the add-codex-cli-support
- * change; entries are applied in the pinned order.
+ * the sources and pinned in docs/architecture/crosscutting-concepts.md §8.7;
+ * entries are applied in the pinned order.
  */
 export const SUBSTITUTIONS: readonly SkillSubstitution[] = [
   {
@@ -68,9 +68,9 @@ export const SUBSTITUTIONS: readonly SkillSubstitution[] = [
       "On Codex the batch is one set of `spawn_agent` calls that return\n  immediately — collect each report with `wait_agent`, relay follow-ups\n  with `send_input`, and release threads with `close_agent`; never poll.",
   },
   {
-    // skills/omos-apply/SKILL.md:133 — the archive next-step hint. The
+    // skills/omos-apply/SKILL.md:152 — the archive next-step hint. The
     // vendored upstream archive skills ship in the bundle itself
-    // (design.md §1), so the hint routes to the bundled skill — no
+    // (ADR 0001), so the hint routes to the bundled skill — no
     // project-level init step (round-6 re-pin; the wrapper itself is
     // renderArchiveSkill below).
     skillId: "omos-apply",
@@ -78,7 +78,7 @@ export const SUBSTITUTIONS: readonly SkillSubstitution[] = [
     replacement: "archive with `$oh-my-openspec:omos-archive <change-id>`.",
   },
   {
-    // skills/omos-apply/SKILL.md:133-137 — the offered-commands
+    // skills/omos-apply/SKILL.md:152 — the offered-commands
     // sentence, apply wrapping. The vendored `/openspec-<name>` branch
     // is false-in-Codex text (Codex has no slash-command surface) and
     // dies with this entry.
@@ -88,7 +88,7 @@ export const SUBSTITUTIONS: readonly SkillSubstitution[] = [
       "Offered invocations are the\n  plugin's `$oh-my-openspec:omos-*` skill mentions whenever one exists for the action;\n  the upstream `openspec` CLI is offered only where the plugin has no\n  equivalent.",
   },
   {
-    // skills/omos-plan/SKILL.md:134-137 — the offered-commands
+    // skills/omos-plan/SKILL.md:160 — the offered-commands
     // sentence, plan wrapping (different line breaks, so its own key).
     skillId: "omos-plan",
     key: "Offered commands are this plugin's slash commands (`/omos.<name>`)\n  whenever one exists for the action; a skill id is never offered as a\n  command; the upstream `openspec` CLI or a vendored `/openspec-<name>`\n  command is offered only where the plugin has no equivalent.",
@@ -98,7 +98,7 @@ export const SUBSTITUTIONS: readonly SkillSubstitution[] = [
 ];
 
 /**
- * Whole-body token pass (design.md §3): mechanical `/omos.<flow>` →
+ * Whole-body token pass (crosscutting-concepts.md §8.7): mechanical `/omos.<flow>` →
  * namespaced Codex mention swaps applied to every occurrence of the rendered body
  * AFTER the phrase table (the pinned order — the table consumes its
  * byte-exact keys first, so the pass cannot mutate them). Plugin-owned
@@ -117,7 +117,7 @@ export const TOKEN_SUBSTITUTIONS: readonly (readonly [string, string])[] = [
 
 /**
  * Description suffix advertising the mention form — the only invocation
- * surface the Codex bundle ships (design.md §3, §5):
+ * surface the Codex bundle ships (crosscutting-concepts.md §8.7, ADR 0005):
  * ` Invoke via $oh-my-openspec:<id-with-dashes>.`
  */
 function mentionSuffix(id: string): string {
@@ -144,7 +144,7 @@ function adaptDescription(description: string, id: string): string {
 }
 
 /**
- * Residual guard (design.md §3): after the phrase table and the token
+ * Residual guard (crosscutting-concepts.md §8.7): after the phrase table and the token
  * pass, any `/omos.` occurrence left in a rendered body makes the
  * render throw naming the offending line — a future skills/ edit can
  * never silently leak a slash hint into Codex, mirroring the
@@ -168,7 +168,7 @@ function assertNoSlashAliasInBody(renderedBody: string, id: string): void {
  * with its `/omos.<flow>` self-reference swapped to the namespaced mention
  * form, plus the mention suffix. Body: the interpolated
  * `CODEX_SKILL_HEADER` prepended, then the substitution machinery in
- * the pinned order (design.md §3) — phrase table first (so its
+ * the pinned order (crosscutting-concepts.md §8.7) — phrase table first (so its
  * byte-exact keys are consumed before any mechanical pass), then the
  * whole-body token pass, then the residual guard. Throws when a
  * substitution key is missing, when the description would still
@@ -238,7 +238,7 @@ const ARCHIVE_SKILL_DESCRIPTION =
 
 /**
  * Render the Codex omos-archive wrapper SKILL.md — the twin of
- * OpenCode's archive command (design.md §3, archive wrapper).
+ * OpenCode's archive command (crosscutting-concepts.md §8.7, archive wrapper).
  *
  * Single source: core/prompts.ts. `archiveInstruction` — the exact
  * builder the OpenCode command prompts with — is rendered here at
@@ -307,7 +307,7 @@ export function renderArchiveSkill(): string {
     );
   }
 
-  // The only transform (design.md §3): skill names in the load lines
+  // The only transform (crosscutting-concepts.md §8.7): skill names in the load lines
   // rendered as `$`-mentions of the bundled vendored skills.
   const singleLoad = noIdsLines[0]!.replaceAll(
     singleSkillId,

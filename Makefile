@@ -1,16 +1,33 @@
 .DEFAULT_GOAL := help
 
+# Requires the prettier CLI (3.x) on PATH for format and format-check;
+# printWidth and proseWrap come from .prettierrc.
+
 .PHONY: help
-help: ## Show this help
-	@printf "oh-my-openspec — make targets:\n"
-	@awk 'BEGIN {FS = ":.*##"} /^[a-zA-Z_-]+:.*##/ {printf "  \033[1m%-6s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+help: ## Show available targets
+	@awk 'BEGIN { FS = "## " } /^[a-zA-Z0-9_-]+:.* ##/ \
+	{ sub(/:.*/, "", $$1); printf "  %-16s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
 .PHONY: fmt
-fmt: ## Format sources (prettier)
+fmt: ## Format every source file with prettier through npx
 	@npx --yes prettier@3 --write .
 
+.PHONY: format
+format: ## Rewrite every Markdown file with Prettier
+	prettier --write "**/*.md"
+
+.PHONY: format-check
+format-check: ## Verify Markdown formatting without changing files
+	prettier --check "**/*.md"
+
+# scripts/spec-check.mjs states every rule it enforces; it needs only Node
+# built-ins.
+.PHONY: spec-check
+spec-check: ## Verify the specification format
+	node scripts/spec-check.mjs
+
 .PHONY: check
-check: node_modules ## Run repo sanity checks (same as CI)
+check: node_modules format-check spec-check ## Run repo sanity checks (same as CI)
 	@node scripts/check.mjs
 	@node scripts/sync-vendor.mjs --check
 	@npm run typecheck --silent

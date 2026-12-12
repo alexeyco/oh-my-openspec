@@ -1,5 +1,5 @@
 // OpenCode v2 plugin entry: registers 7 subagent roles from bundled markdown,
-// 17 skills (5 flow skills + 12 vendored OpenSpec workflow skills), six
+// 18 skills (5 flow skills + 13 vendored OpenSpec skills), six
 // commands (/omos.init, /omos.plan, /omos.quick, /omos.apply,
 // /omos.archive, /omos.retro), and the openspec_validate tool
 // (mechanical gate wrapping the upstream CLI).
@@ -56,7 +56,7 @@ function readText(file: string): string {
 export default Plugin.define({
   id: "oh-my-openspec",
   async setup(ctx) {
-    // cwd for CLI operations: prefer the plugin location, fall back to process cwd.
+    // cwd for CLI operations: the session location OpenCode reports, else the process cwd.
     const cwd = ctx.location?.directory ?? process.cwd();
 
     // ── Agents ──────────────────────────────────────────────────────────

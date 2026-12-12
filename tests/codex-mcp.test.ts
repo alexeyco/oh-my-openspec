@@ -2,7 +2,7 @@
 // server. handleMessage is exercised in-process with deps.validate
 // stubbed (no CLI, no stdio); report formatting itself is covered by
 // tests/openspec.test.ts. The `cwd` tool argument (the launch-form
-// consequence, design.md §4) is pinned at the stub level: tools/call
+// consequence, ADR 0005) is pinned at the stub level: tools/call
 // routes it to deps.validate, and the process.cwd() default for an
 // absent cwd lives in main()'s wiring — pinned by the source anchor in
 // the "main() wiring" describe. One subprocess smoke test covers the
@@ -28,7 +28,7 @@ const TOOL_DESCRIPTION_SENTENCES = [
 const CHANGE_PROPERTY_DESCRIPTION =
   "Change id to validate (default: validate all changes and specs)";
 
-// The Codex-only schema addition (design.md §4): the OpenCode tool's
+// The Codex-only schema addition (ADR 0005): the OpenCode tool's
 // schema stays `{change?}`. Pinned here so the advertised default
 // cannot drift from main()'s process.cwd() fallback.
 const CWD_PROPERTY_DESCRIPTION =
@@ -391,8 +391,8 @@ describe("handleMessage: protocol-level errors", () => {
 describe("main() wiring", () => {
   it("is the pure (change, cwd) => validateProject(cwd ?? process.cwd(), change) fallback", () => {
     // main() hardwires its deps (not injectable by design), so the
-    // process.cwd() default for an absent cwd — design.md §4: "absent →
-    // `process.cwd()` fallback, the checkout/dev behaviour" — is pinned
+    // process.cwd() default for an absent cwd — ADR 0005: absent →
+    // `process.cwd()`, the checkout/dev behaviour — is pinned
     // by the wiring's source shape; the stub-level tests above pin what
     // tools/call routes through, and the subprocess smoke test keeps
     // the real stdio loop green.

@@ -179,8 +179,8 @@ function parseFrontmatter(text) {
       if (!/^\d+\.\d+\.\d+$/.test(String(manifest.generatedBy)))
         fail("vendor manifest: generatedBy must be a plain semver");
       // Mirror invariant: the plugin version IS the vendored OpenSpec
-      // version (see docs/vendor-sync.md). Machine-owned — only the
-      // vendor-sync workflow moves it.
+      // version (see docs/adr/0004-mirror-the-vendored-openspec-version.md).
+      // Machine-owned — only the vendor-sync workflow moves it.
       try {
         const pkgVersion = JSON.parse(
           readText(join(ROOT, "package.json")),
