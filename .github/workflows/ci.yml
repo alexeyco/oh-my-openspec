@@ -15,5 +15,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm install --global prettier@3
       - run: make check
       - run: npm pack --dry-run

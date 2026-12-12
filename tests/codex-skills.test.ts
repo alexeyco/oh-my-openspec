@@ -253,7 +253,7 @@ describe("renderFlowSkill", () => {
     // (The delta spec wording is current: spec.md:171-173 says archive
     // hints name the "bundled" `$openspec-archive-change` skill, synced
     // with the round-6 bundled-vendored-skills redesign — the assertion
-    // below, design.md §3, and the spec all agree.)
+    // below, docs/architecture/crosscutting-concepts.md §8.7, and the spec all agree.)
     const bodies = new Map<string, string>();
     for (const id of FLOW_SKILL_IDS) {
       const rendered = renderFlowSkill(readFlowSkill(id));
@@ -264,7 +264,7 @@ describe("renderFlowSkill", () => {
         `${id}: rendered body must contain no /omos. text`,
       );
       // The vendored `/openspec-<name>` branch is false-in-Codex text;
-      // design.md §3 audit pins exactly two occurrences, both consumed
+      // The phrase table (§8.7) pins exactly two occurrences, both consumed
       // by the phrase table (entries 3/4), so none may survive either.
       assert.ok(
         !body.includes("/openspec-<name>"),
@@ -320,7 +320,7 @@ describe("renderFlowSkill", () => {
     );
 
     // The pinned offered-invocations rewrites replace both
-    // "Offered commands" wrappings (design.md §3 entries 3/4).
+    // "Offered commands" wrappings (SUBSTITUTIONS entries 3/4).
     assert.ok(
       bodies
         .get("omos-apply")!

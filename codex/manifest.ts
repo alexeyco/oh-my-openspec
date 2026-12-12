@@ -1,17 +1,17 @@
 // Manifest renderers for the Codex plugin bundle:
 // .codex-plugin/plugin.json and .mcp.json, pinned field-for-field in
-// design.md §1 and §4 of the add-codex-cli-support change. Both return
+// docs/architecture/building-block-view.md §5.4 and ADR 0005. Both return
 // `JSON.stringify(value, null, 2) + "\n"` so a render is byte-stable.
 // The plugin manifest carries no `commands`, `agents`, `apps`, or
 // `hooks` fields — roles install as TOMLs, and no hooks ship (§5). Its
 // `interface` contains the Codex listing metadata. `.mcp.json` declares the
-// proven launch form (design.md §4 matrix, form #3): `"cwd": "./"` —
+// proven launch form (ADR 0005, form #3): `"cwd": "./"` —
 // plugin-root-relative, so node resolves the relative `args` entry
 // against the plugin root, not the session project directory (the
 // no-`cwd` form dies with MODULE_NOT_FOUND on 0.163.0). There is no
 // `renderHooksJson` — hooks were descoped (§5).
 
-/** The .codex-plugin/plugin.json document (design.md §1). */
+/** The .codex-plugin/plugin.json document (building-block-view.md §5.4). */
 export interface PluginManifest {
   readonly name: string;
   readonly version: string;
@@ -84,7 +84,7 @@ export function renderPluginJson(pkgVersion: string): string {
   return `${JSON.stringify(manifest, null, 2)}\n`;
 }
 
-/** One stdio MCP server entry in .mcp.json (design.md §4). */
+/** One stdio MCP server entry in .mcp.json (ADR 0005). */
 export interface McpServerEntry {
   readonly type: string;
   readonly title: string;
@@ -100,7 +100,7 @@ export interface McpManifest {
 }
 
 /**
- * Render .mcp.json (design.md §4) — server `openspec` in the proven
+ * Render .mcp.json (ADR 0005) — server `openspec` in the proven
  * launch form: `"type": "stdio"`, `command: "node"`, `args:
  * ["./assets/mcp-server.mjs"]`, `"cwd": "./"`. With the only working
  * launch form the server process runs at the plugin root, so

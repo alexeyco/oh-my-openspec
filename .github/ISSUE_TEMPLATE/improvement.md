@@ -7,7 +7,8 @@ labels: []
 
 ## Problem
 
-<What goes wrong or is missing today, with the decisive line, `path:line`, or command output.>
+<What goes wrong or is missing today, with the decisive line, `path:line`, or
+command output.>
 
 ## Expected
 

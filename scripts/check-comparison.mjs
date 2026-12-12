@@ -32,8 +32,7 @@
 // a run that could not reach its sources cannot vouch for the table.
 // Issue mode exits 0 on success and 2 on any REST or environment failure.
 //
-// Environment seams (defaults and the env contract pinned in
-// openspec/changes/add-comparison-freshness-check/design.md):
+// Environment seams (the defaults, and which variables each mode requires):
 //   EXPECT_PACKAGES         comma-separated name@version list (required in check mode)
 //   ABSENT_PACKAGES         comma-separated names expected to 404 (required in check mode)
 //   SINGLE_COMMIT_REPO      owner/repo@YYYY-MM-DD entry (required in check mode)

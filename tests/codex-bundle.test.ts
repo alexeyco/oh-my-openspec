@@ -239,7 +239,7 @@ describe("renderBundle", () => {
   });
 
   it("documents the conditional URLs for remote MCP public review", () => {
-    const docs = readFileSync(join(repoRoot, "docs", "codex.md"), "utf-8");
+    const docs = readFileSync(join(repoRoot, "CONTRIBUTING.md"), "utf-8");
     for (const field of [
       "websiteURL",
       "supportURL",
@@ -248,11 +248,17 @@ describe("renderBundle", () => {
     ]) {
       assert.ok(docs.includes(`\`${field}\``), `docs must name ${field}`);
     }
+    // Prettier re-wraps prose, so the phrases may break at any space.
+    const wraps = (phrase: string) =>
+      new RegExp(phrase.split(" ").join("\\s+"));
     assert.match(
       docs,
-      /attached remote MCP app is submitted for public MCP review/,
+      wraps("attached remote MCP app is submitted for public MCP review"),
     );
-    assert.match(docs, /not required for the current local `stdio` package/);
+    assert.match(
+      docs,
+      wraps("not required for the current local `stdio` package"),
+    );
   });
 
   it("ships exactly the seven flow-family skills, omos-archive wrapper included", () => {
@@ -393,7 +399,7 @@ describe("Vendored bundle copies track the vendor tree", () => {
 
       // The frontmatter transform, asserted separately from the body:
       // none today — the copy is verbatim. The name+description
-      // normalization is the documented fallback (design.md §1) that
+      // normalization is the documented fallback (architectural-decisions.md) that
       // lands only if the Codex loader acceptance probe rejects the
       // extra vendored keys; if that probe ever fails and the
       // normalization lands, this assertion is the one to re-pin.
@@ -451,7 +457,7 @@ describe("bundle self-containment (Codex copies only the bundle dir)", () => {
 
   it(".mcp.json declares the proven launch form for the openspec server", () => {
     assertCommittedBundleExists();
-    // design.md §4, form #3 — pinned field-for-field: the only launch
+    // ADR 0005, form #3 — pinned field-for-field: the only launch
     // shape proven live on Codex 0.163.0. `cwd: "./"` makes node resolve
     // the relative args entry against the plugin root (the plugin-cache
     // copy), which is exactly what the smoke below launches.
@@ -489,7 +495,7 @@ describe("bundle self-containment (Codex copies only the bundle dir)", () => {
     // (the repo root, where ./assets/mcp-server.mjs does not exist):
     // node must resolve the relative arg against the CHILD's cwd,
     // never ours, or the server dies before the handshake (the
-    // no-cwd launch form, design.md §4 form #1). stdin carries the
+    // no-cwd launch form, ADR 0005 form #1). stdin carries the
     // host handshake; the notification stays unanswered.
     const declared = JSON.parse(
       readFileSync(join(committedBundle, ".mcp.json"), "utf-8"),

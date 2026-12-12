@@ -1,17 +1,17 @@
 // Codex plugin bundle renderer — the `make codex` entry point.
 //
-// `renderBundle({ out })` writes the full design.md §1 tree of the
-// add-codex-cli-support change (31 files: eighteen skills — the six
-// flow-family renders plus the twelve vendored upstream copies — seven
-// role TOMLs, two manifests, and four asset files) from the single-source
+// `renderBundle({ out })` writes the full bundle tree (33 files: twenty
+// skills — the seven omos-* renders plus the thirteen vendored copies —
+// seven role TOMLs, two manifests, and four asset files; the tree is in
+// docs/architecture/building-block-view.md §5.4) from the single-source
 // assets: agents/*.md via core/roles.ts, skills/*/SKILL.md,
 // vendor/openspec/skills/, codex/setup-skill.md, core/prompts.ts,
-// codex/assets/icon.svg, and the codex/ scripts. Determinism rules (design.md
-// §6): the file list is sorted, every file is LF-only with a trailing
-// newline, JSON is `JSON.stringify(x, null, 2) + "\n"`, and the
-// package.json version is read once and shared by plugin.json and the
-// `# managed-by:` markers. tests/codex-bundle.test.ts byte-compares a
-// fresh render against the committed tree — the vendor/ drift pattern.
+// codex/assets/icon.svg, and the codex/ scripts. Determinism rules
+// (docs/architecture/crosscutting-concepts.md §8.4): the file list is
+// sorted, every file is LF-only with a trailing newline, JSON is
+// `JSON.stringify(x, null, 2) + "\n"`, and the package.json version is
+// read once and shared by plugin.json and the `# managed-by:` markers.
+// tests/codex-bundle.test.ts byte-compares the committed tree with a fresh render.
 //
 // All content is computed before the output tree is touched: a render
 // error (a missing substitution key, a moved import) fails before a
@@ -93,8 +93,8 @@ function renderMcpServerAsset(): string {
   return source.split(MCP_SOURCE_SPECIFIER).join(MCP_BUNDLE_SPECIFIER);
 }
 
-// The vendored upstream skills ship in the bundle itself (design.md
-// §1/§5): each vendor/openspec/skills/<name>/SKILL.md becomes
+// The vendored upstream skills ship in the bundle itself (ADR 0001 and
+// ADR 0005): each vendor/openspec/skills/<name>/SKILL.md becomes
 // skills/<name>/SKILL.md, so one vendor sync refreshes both hosts. The
 // copy runs through the §3 substitution machinery — the phrase table
 // (empty for them today: no SUBSTITUTIONS entry carries a vendored
@@ -103,7 +103,7 @@ function renderMcpServerAsset(): string {
 // loudly, which is the invariant that makes bundling vendor content
 // safe (a future host-bound upstream edit can never silently leak into
 // Codex). Frontmatter is copied verbatim: normalizing it to
-// name+description is a documented fallback (design.md §1) that lands
+// name+description is a documented fallback (architectural-decisions.md) that lands
 // ONLY if the Codex loader acceptance probe rejects the extra keys
 // (`allowed-tools`, `license`, …) — never pre-emptively.
 const VENDOR_SKILLS_ROOT = join(ROOT, "vendor", "openspec", "skills");
@@ -148,7 +148,7 @@ function renderVendoredSkill(raw: string, dirName: string): string {
   for (const [from, to] of TOKEN_SUBSTITUTIONS) {
     renderedBody = renderedBody.replaceAll(from, () => to);
   }
-  // 3. Residual guard (design.md §3) — mirrors
+  // 3. Residual guard (crosscutting-concepts.md §8.7) — mirrors
   //    assertNoSlashAliasInBody in codex/skills.ts.
   const offendingLine = renderedBody
     .split("\n")
@@ -162,7 +162,7 @@ function renderVendoredSkill(raw: string, dirName: string): string {
 }
 
 /**
- * Collect the twelve vendored upstream skills (design.md §1) into the
+ * Collect the vendored upstream skills (building-block-view.md §5.4) into the
  * bundle file list, straight from the vendor tree the daily
  * sync-vendor pipeline refreshes.
  */
@@ -229,12 +229,12 @@ function collectBundleFiles(pkgVersion: string): BundleFile[] {
     content: renderSetupSkill(),
   });
   // The sixth flow-family skill: the /omos.archive surface-parity
-  // wrapper, single-sourced from core/prompts.ts (design.md §3).
+  // wrapper, single-sourced from core/prompts.ts (crosscutting-concepts.md §8.7).
   files.push({
     path: "skills/omos-archive/SKILL.md",
     content: renderArchiveSkill(),
   });
-  // The twelve vendored upstream skills (design.md §1).
+  // The vendored upstream skills (building-block-view.md §5.4).
   collectVendoredSkills(files);
 
   files.push({
@@ -284,7 +284,7 @@ function prepareOutDir(out: string): void {
 
 /**
  * Render the bundle into `out` and return the sorted list of
- * bundle-relative file paths written (design.md §1 — 31 files). Throws
+ * bundle-relative file paths written (building-block-view.md §5.4 — 33 files). Throws
  * before writing anything when a source fails to render.
  */
 export function renderBundle(options: RenderBundleOptions): string[] {

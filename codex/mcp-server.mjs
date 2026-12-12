@@ -4,14 +4,14 @@
 // npm dependencies, the same runtime rule core/ follows. Validation
 // itself delegates to core/openspec.ts::validateProject, so the one-look
 // VALID/INVALID/UNAVAILABLE/ERROR report is identical to the OpenCode
-// tool (opencode/index.ts:215-246). The bundle renderer copies this file
+// tool (opencode/index.ts:235-262). The bundle renderer copies this file
 // to assets/mcp-server.mjs, rewriting the single import specifier to
 // "./openspec-core.ts" — a verbatim copy of core/openspec.ts shipped as
 // a sibling in the bundle, so the server stays self-contained inside the
 // plugin cache.
 //
 // The Codex-only optional `cwd` tool argument is the launch-form
-// consequence (design.md §4): the only working .mcp.json launch form
+// consequence (ADR 0005): the only working .mcp.json launch form
 // runs this server with its working directory at the plugin cache, so
 // callers pass the absolute project directory explicitly; an absent
 // `cwd` falls back to process.cwd() in main() — the checkout/dev
@@ -26,9 +26,9 @@ const PROTOCOL_VERSION = "2024-11-05";
 
 // The one tool this server exposes. Description and the `change`
 // property are copied verbatim from the OpenCode registration
-// (opencode/index.ts:229-237) so both hosts advertise the identical
+// (opencode/index.ts:237-243) so both hosts advertise the identical
 // contract; the optional `cwd` property is the Codex-only addition —
-// the OpenCode tool schema stays `{change?}` (design.md §4).
+// the OpenCode tool schema stays `{change?}` (ADR 0005).
 const VALIDATE_TOOL = {
   name: "openspec_validate",
   description: [
