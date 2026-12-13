@@ -68,7 +68,9 @@ the first-run proof and the reset, is in
   the skill sources (`git clone --depth 1 --branch v<version>`) in the fresh
   sandbox on every `make sync` and `--check` run.
 - A daily CI workflow installs the latest CLI, runs `make sync`, mirrors the new
-  CLI version into the plugin `version`, and opens a PR when anything changes.
+  CLI version into the plugin `version`, re-renders the Codex bundle after the
+  mirror (the bundle's `plugin.json` and role TOML markers carry the plugin
+  version), and opens a PR when anything changes.
   Dependabot deliberately **excludes** `@fission-ai/openspec` — dependency bump,
   re-vendor, and version mirror must land atomically in that PR.
 - When an upstream adds a workflow, a sync PR teaches the plugin about it
