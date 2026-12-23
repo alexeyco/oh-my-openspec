@@ -14,7 +14,7 @@ the plugin cache.
 `make codex` renders `plugins/oh-my-openspec/` as one self-contained directory:
 two manifests, twenty skills, seven role TOMLs, the icon, an installer, a
 dependency-free stdio MCP server, and a verbatim copy of `core/openspec.ts` for
-the server to import (`codex/render.ts:200-259`). `.mcp.json` starts the server
+the server to import (`codex/render.ts:204-263`). `.mcp.json` starts the server
 with `"cwd": "./"`, the launch form recorded as the only working one; because
 that makes the plugin root the server's working directory, the tool takes an
 optional absolute `cwd` and falls back to `process.cwd()`

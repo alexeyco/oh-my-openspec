@@ -1,14 +1,14 @@
 // Codex plugin bundle renderer — the `make codex` entry point.
 //
-// `renderBundle({ out })` writes the full bundle tree (33 files: twenty
+// `renderBundle({ out })` writes the full bundle tree (twenty
 // skills — the seven omos-* renders plus the thirteen vendored copies —
-// seven role TOMLs, two manifests, and four asset files; the tree is in
+// seven role TOMLs, two manifests, four asset files and skill resources; the tree is in
 // docs/architecture/building-block-view.md §5.4) from the single-source
 // assets: agents/*.md via core/roles.ts, skills/*/SKILL.md,
 // vendor/openspec/skills/, codex/setup-skill.md, core/prompts.ts,
 // codex/assets/icon.svg, and the codex/ scripts. Determinism rules
 // (docs/architecture/crosscutting-concepts.md §8.4): the file list is
-// sorted, every file is LF-only with a trailing newline, JSON is
+// sorted, generated text is LF-only with a trailing newline, JSON is
 // `JSON.stringify(x, null, 2) + "\n"`, and the package.json version is
 // read once and shared by plugin.json and the `# managed-by:` markers.
 // tests/codex-bundle.test.ts byte-compares the committed tree with a fresh render.
@@ -26,7 +26,7 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseMarkdown, validateSkillDoc } from "../core/markdown.ts";
 import { SUBAGENT_CONTRACT } from "../core/prompts.ts";
@@ -48,7 +48,7 @@ const DEFAULT_OUT = join(ROOT, "plugins", "oh-my-openspec");
 /** One bundle file; `path` is bundle-relative with `/` separators. */
 export interface BundleFile {
   readonly path: string;
-  readonly content: string;
+  readonly content: string | Buffer;
 }
 
 /** Options for {@link renderBundle}. */
@@ -177,23 +177,27 @@ function collectVendoredSkills(files: BundleFile[]): void {
     );
   }
   for (const dirName of dirNames) {
-    // Namespaced-name sanity: a vendored dir is exactly one SKILL.md —
-    // anything else is a vendor layout change the renderer must learn
-    // about explicitly, never a silent partial copy.
-    const entries = readdirSync(join(VENDOR_SKILLS_ROOT, dirName));
-    if (entries.length !== 1 || entries[0] !== "SKILL.md") {
-      throw new Error(
-        `codex/render: vendor/openspec/skills/${dirName} must hold exactly one SKILL.md, found [${entries.join(", ")}] — extend collectVendoredSkills in codex/render.ts for the new vendor layout`,
-      );
-    }
-    const raw = readFileSync(
-      join(VENDOR_SKILLS_ROOT, dirName, "SKILL.md"),
-      "utf-8",
-    );
+    const dir = join(VENDOR_SKILLS_ROOT, dirName);
+    const raw = readFileSync(join(dir, "SKILL.md"), "utf-8");
     files.push({
       path: `skills/${dirName}/SKILL.md`,
       content: renderVendoredSkill(raw, dirName),
     });
+    for (const entry of readdirSync(dir, {
+      recursive: true,
+      withFileTypes: true,
+    })) {
+      const file = join(entry.parentPath, entry.name);
+      const path = relative(dir, file).split(sep).join("/");
+      if (path === "SKILL.md" || entry.isDirectory()) continue;
+      if (!entry.isFile()) {
+        throw new Error(`codex/render: unsupported file type: ${file}`);
+      }
+      files.push({
+        path: `skills/${dirName}/${path}`,
+        content: readFileSync(file),
+      });
+    }
   }
 }
 
@@ -284,7 +288,7 @@ function prepareOutDir(out: string): void {
 
 /**
  * Render the bundle into `out` and return the sorted list of
- * bundle-relative file paths written (building-block-view.md §5.4 — 33 files). Throws
+ * bundle-relative file paths written (building-block-view.md §5.4). Throws
  * before writing anything when a source fails to render.
  */
 export function renderBundle(options: RenderBundleOptions): string[] {
@@ -296,14 +300,15 @@ export function renderBundle(options: RenderBundleOptions): string[] {
   prepareOutDir(options.out);
   const written: string[] = [];
   for (const file of files) {
-    if (file.content.includes("\r")) {
-      throw new Error(
-        `codex/render: ${file.path} would contain a CR — LF endings only`,
-      );
+    let content = file.content;
+    if (typeof content === "string") {
+      if (content.includes("\r")) {
+        throw new Error(
+          `codex/render: ${file.path} would contain a CR — LF endings only`,
+        );
+      }
+      if (!content.endsWith("\n")) content += "\n";
     }
-    const content = file.content.endsWith("\n")
-      ? file.content
-      : `${file.content}\n`;
     const target = join(options.out, ...file.path.split("/"));
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, content);

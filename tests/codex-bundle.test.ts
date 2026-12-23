@@ -39,7 +39,7 @@ const repoRoot = join(import.meta.dirname, "..");
 const committedBundle = join(repoRoot, "plugins", "oh-my-openspec");
 const vendorSkillsRoot = join(repoRoot, "vendor", "openspec", "skills");
 
-// The bundle tree, pinned: exactly 33 files — twenty skills
+// The bundle tree: twenty skill entrypoints and their vendored resources
 // (seven flow-family including the omos-archive wrapper, thirteen vendored
 // upstream), seven role TOMLs, two manifests, four asset files
 // (mcp-server.mjs with its sibling openspec-core.ts copy,
@@ -65,20 +65,8 @@ const EXPECTED_FILES: readonly string[] = [
   "skills/omos-quick/SKILL.md",
   "skills/omos-retro/SKILL.md",
   "skills/omos-setup/SKILL.md",
-  "skills/openspec-apply-change/SKILL.md",
-  "skills/openspec-archive-change/SKILL.md",
-  "skills/openspec-bulk-archive-change/SKILL.md",
-  "skills/openspec-continue-change/SKILL.md",
-  "skills/openspec-explore/SKILL.md",
-  "skills/openspec-ff-change/SKILL.md",
-  "skills/openspec-new-change/SKILL.md",
-  "skills/openspec-onboard/SKILL.md",
-  "skills/openspec-propose/SKILL.md",
-  "skills/openspec-sync-specs/SKILL.md",
-  "skills/openspec-update-change/SKILL.md",
-  "skills/openspec-verify-change/SKILL.md",
-  "skills/openspec/SKILL.md",
-];
+  ...listFiles(vendorSkillsRoot).map((file) => `skills/${file}`),
+].sort();
 
 // The spec-permitted plugin.json fields, and nothing else: no commands,
 // no agents (the Codex manifest has none — roles install as TOMLs), no
@@ -183,7 +171,7 @@ after(() => {
 });
 
 describe("renderBundle", () => {
-  it("writes exactly the expected bundle tree — 33 files", () => {
+  it("writes exactly the expected bundle tree", () => {
     assert.deepEqual(freshFiles, [...EXPECTED_FILES]);
     assert.deepEqual(listFiles(freshDir), [...EXPECTED_FILES]);
   });
@@ -350,27 +338,31 @@ describe("renderBundle", () => {
 });
 
 describe("Vendored bundle copies track the vendor tree", () => {
-  it("thirteen vendored skills ship, one SKILL.md per vendored dir", () => {
+  it("thirteen vendored skills ship with all their resources", () => {
     assertCommittedBundleExists();
     const dirs = vendoredSkillDirs();
-    assert.equal(
-      dirs.length,
-      13,
-      "exactly thirteen vendored upstream skills",
-    );
-    const committed = listFiles(committedBundle);
+    assert.equal(dirs.length, 13, "exactly thirteen vendored upstream skills");
     for (const dir of dirs) {
-      // Namespaced-name sanity: the vendor dir is exactly one
-      // SKILL.md, and the bundle carries it under the same dir name.
-      assert.deepEqual(
-        readdirSync(join(vendorSkillsRoot, dir)).sort(),
-        ["SKILL.md"],
-        `vendor/openspec/skills/${dir} holds exactly one SKILL.md`,
-      );
-      assert.ok(
-        committed.includes(`skills/${dir}/SKILL.md`),
-        `the committed bundle ships skills/${dir}/SKILL.md`,
-      );
+      const sourceDir = join(vendorSkillsRoot, dir);
+      const bundleDir = join(committedBundle, "skills", dir);
+      const sourceFiles = listFiles(sourceDir);
+      assert.ok(sourceFiles.includes("SKILL.md"), `${dir} holds SKILL.md`);
+      const skill = readFileSync(join(sourceDir, "SKILL.md"), "utf-8");
+      for (const match of skill.matchAll(/`(references\/[^\r\n`]+\.md)`/g)) {
+        assert.ok(
+          sourceFiles.includes(match[1]!),
+          `${dir}/SKILL.md references missing file ${match[1]}`,
+        );
+      }
+      assert.deepEqual(listFiles(bundleDir), sourceFiles);
+      for (const file of sourceFiles) {
+        if (file === "SKILL.md") continue;
+        assert.deepEqual(
+          readFileSync(join(bundleDir, file)),
+          readFileSync(join(sourceDir, file)),
+          `${dir}/${file} must be copied byte-for-byte`,
+        );
+      }
     }
   });
 

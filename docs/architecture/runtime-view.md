@@ -88,13 +88,13 @@ sequenceDiagram
 2. Render every file in memory: two manifests and the icon, seven role TOMLs,
    five flow skills through `renderFlowSkill`, `omos-setup`, the `omos-archive`
    wrapper from `core/prompts.ts`, the thirteen vendored skills through the
-   substitution pipeline, the MCP server with its import rewritten, and two
-   verbatim copies (`:200-259`).
-3. Sort by path, refuse a CR in any content, and add a missing trailing newline
-   (`:292-306`).
+   substitution pipeline and their nested resources verbatim, the MCP server
+   with its import rewritten, and two verbatim copies (`:204-263`).
+3. Sort by path, refuse a CR in generated text, and add a missing trailing
+   newline to generated text (`:294-310`).
 4. Prepare the output directory: create it, reuse it when empty, refuse a
-   non-bundle directory, wipe and recreate a bundle (`:265-283`).
-5. Write the files (`:307-311`).
+   non-bundle directory, wipe and recreate a bundle (`:269-287`).
+5. Write the files (`:312-315`).
 
 ## 6.4 Codex installs and runs the flow
 

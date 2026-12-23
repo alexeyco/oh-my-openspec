@@ -14,7 +14,7 @@ without a host.
 from `core/`; `core/` never imports from `opencode/`, `codex/`, or `plugins/`
 ([AGENTS.md](../../AGENTS.md)). The bundle ships `core/openspec.ts` as a
 verbatim copy next to the MCP server, which is the only way that program can
-reach it from the plugin cache (`codex/render.ts:60-69`, `:244-250`).
+reach it from the plugin cache (`codex/render.ts:60-69`, `:244-254`).
 
 ## Status
 

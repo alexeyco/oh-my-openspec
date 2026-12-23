@@ -43,17 +43,17 @@ exact file set.
   `codex plugin add oh-my-openspec@oh-my-openspec` on Codex CLI 0.164.0
 - **THEN** the plugin is listed as installed, its seven flow-family skills are
   visible namespaced `oh-my-openspec:omos-*` alongside the thirteen vendored
-  `openspec*` skills, and the plugin cache tree holds exactly the 33 bundle
-  files, and the manifest's icon path resolves inside the plugin cache (manual
-  acceptance steps 1–2)
+  `openspec*` skills, the plugin cache tree holds the rendered bundle files
+  including nested skill resources, and the manifest's icon path resolves inside
+  the plugin cache (manual acceptance steps 1–2)
 
 #### Vendored bundle copies track the vendor tree
 
 - **WHEN** each bundled vendored skill is compared with its source in
   `vendor/openspec/skills/`
 - **THEN** the bodies (post-frontmatter bytes) match byte-for-byte — any
-  frontmatter transform is asserted separately — so one vendor sync refreshes
-  both hosts
+  frontmatter transform is asserted separately — and all nested resources match
+  their source paths and bytes, so one vendor sync refreshes both hosts
 
 #### Catalog interface references the bundled icon
 

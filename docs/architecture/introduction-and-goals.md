@@ -24,9 +24,9 @@ and an `execute.before` hook forces role dispatches into the background so the
 orchestrator can run waves (`opencode/index.ts:129-143`).
 
 For Codex, `make codex` renders the same sources into a self-contained plugin
-bundle under `plugins/oh-my-openspec/` — 33 files, twenty skills — and a test
-byte-compares the committed bundle against a fresh render
-(`tests/codex-bundle.test.ts:186`).
+bundle under `plugins/oh-my-openspec/` — twenty skills and their resources — and
+a test byte-compares the committed bundle against a fresh render
+(`tests/codex-bundle.test.ts:310-337`).
 
 ## 1.2 Quality goals
 

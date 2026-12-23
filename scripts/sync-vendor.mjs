@@ -30,7 +30,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -102,14 +102,45 @@ if (!existsSync(generatedRoot)) {
   process.exit(2);
 }
 
-const generated = new Map();
-for (const entry of readdirSync(generatedRoot, { withFileTypes: true })) {
-  const skillFile = join(generatedRoot, entry.name, "SKILL.md");
-  if (entry.isDirectory() && existsSync(skillFile)) {
-    generated.set(entry.name, readFileSync(skillFile));
+// Read regular files recursively, preserving relative paths and bytes.
+function readFiles(root) {
+  const files = new Map();
+  if (!existsSync(root)) return files;
+  for (const entry of readdirSync(root, {
+    recursive: true,
+    withFileTypes: true,
+  })) {
+    const file = join(entry.parentPath, entry.name);
+    if (entry.isFile()) {
+      files.set(relative(root, file).split(sep).join("/"), readFileSync(file));
+    } else if (!entry.isDirectory()) {
+      throw new Error(`sync-vendor: unsupported file type: ${file}`);
+    }
   }
+  return files;
 }
-rmSync(work, { recursive: true, force: true });
+
+const generated = new Map();
+const skillIds = [];
+try {
+  for (const entry of readdirSync(generatedRoot, { withFileTypes: true })) {
+    const dir = join(generatedRoot, entry.name);
+    if (entry.isDirectory() && existsSync(join(dir, "SKILL.md"))) {
+      skillIds.push(entry.name);
+      for (const [path, content] of readFiles(dir)) {
+        generated.set(`${entry.name}/${path}`, content);
+      }
+    }
+  }
+} catch (err) {
+  console.error(
+    `sync-vendor: failed to collect generated skills: ${err.message}`,
+  );
+  process.exitCode = 2;
+} finally {
+  rmSync(work, { recursive: true, force: true });
+}
+if (process.exitCode === 2) process.exit(2);
 
 // ── Expected manifest ───────────────────────────────────────────────────────
 
@@ -117,7 +148,7 @@ const expectedManifest = {
   package: pkg.name,
   version: pkg.version,
   generatedBy: pkg.version,
-  skills: [...generated.keys()].sort(),
+  skills: skillIds.sort(),
 };
 
 function manifestOnDiskMatchesExpected() {
@@ -140,23 +171,18 @@ function manifestOnDiskMatchesExpected() {
 
 const drift = [];
 
-for (const id of expectedManifest.skills) {
-  const committed = join(VENDOR, "skills", id, "SKILL.md");
-  if (!existsSync(committed)) {
-    drift.push(`+ skills/${id}/SKILL.md (new upstream)`);
-  } else if (!readFileSync(committed).equals(generated.get(id))) {
-    drift.push(`~ skills/${id}/SKILL.md (changed upstream)`);
+const skillsOut = join(VENDOR, "skills");
+const committed = readFiles(skillsOut);
+for (const [path, content] of generated) {
+  if (!committed.has(path)) {
+    drift.push(`+ skills/${path} (new upstream)`);
+  } else if (!committed.get(path).equals(content)) {
+    drift.push(`~ skills/${path} (changed upstream)`);
   }
 }
-
-const committedSkillsRoot = join(VENDOR, "skills");
-if (existsSync(committedSkillsRoot)) {
-  for (const entry of readdirSync(committedSkillsRoot, {
-    withFileTypes: true,
-  })) {
-    if (entry.isDirectory() && !generated.has(entry.name)) {
-      drift.push(`- skills/${entry.name}/ (removed upstream)`);
-    }
+for (const path of committed.keys()) {
+  if (!generated.has(path)) {
+    drift.push(`- skills/${path} (removed upstream)`);
   }
 }
 
@@ -176,23 +202,22 @@ if (CHECK) {
     process.exit(1);
   }
   console.log(
-    `sync-vendor: vendor/ in sync with ${pkg.name}@${pkg.version} (${generated.size} skills)`,
+    `sync-vendor: vendor/ in sync with ${pkg.name}@${pkg.version} (${skillIds.length} skills)`,
   );
   process.exit(0);
 }
 
-const skillsOut = join(VENDOR, "skills");
 rmSync(skillsOut, { recursive: true, force: true });
 mkdirSync(skillsOut, { recursive: true });
-for (const [id, content] of generated) {
-  const dir = join(skillsOut, id);
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, "SKILL.md"), content);
+for (const [path, content] of generated) {
+  const file = join(skillsOut, path);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, content);
 }
 writeFileSync(MANIFEST_PATH, JSON.stringify(expectedManifest, null, 2) + "\n");
 
 console.log(
-  `sync-vendor: wrote ${generated.size} skill(s) from ${pkg.name}@${pkg.version}`,
+  `sync-vendor: wrote ${skillIds.length} skill(s) from ${pkg.name}@${pkg.version}`,
 );
 for (const line of drift) console.log(`  ${line}`);
 
