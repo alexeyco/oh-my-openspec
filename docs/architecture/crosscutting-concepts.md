@@ -48,11 +48,12 @@ Two trees are generated and byte-checked on every `make check`:
 - `plugins/oh-my-openspec/`, written by `codex/render.ts`, verified by
   `tests/codex-bundle.test.ts` against a fresh render.
 
-The renderer's rules: the file list is sorted, every file is LF-only with a
-trailing newline, JSON is `JSON.stringify(value, null, 2) + "\n"`, and the
-package version is read once (`codex/render.ts:9-14`). Both trees are excluded
-from Prettier, and the remedy for a failed check is always to regenerate —
-`make sync` or `make codex` — never to edit the tree.
+The renderer's rules: the file list is sorted, generated text is LF-only with a
+trailing newline, vendored resources are copied byte-for-byte, JSON is
+`JSON.stringify(value, null, 2) + "\n"`, and the package version is read once
+(`codex/render.ts:9-14`). Both trees are excluded from Prettier, and the remedy
+for a failed check is always to regenerate — `make sync` or `make codex` — never
+to edit the tree.
 
 ## 8.5 Managed files
 
@@ -78,7 +79,7 @@ writes anything:
 - The bundle runtime has no npm dependencies at all: a TOML emitter for the
   needed subset (`codex/toml.ts:1-3`), newline-delimited JSON-RPC 2.0 over stdio
   (`codex/mcp-server.mjs:3`), and hand-rolled argument parsing
-  (`codex/render.ts:325-327`).
+  (`codex/render.ts:333-357`).
 - Development: `@fission-ai/openspec` — pinned, and the source the vendoring
   reads — `typescript`, and `@types/node`. Tests use `node:test` and
   `node:assert` only ([CONTRIBUTING.md](../../CONTRIBUTING.md#testing)).

@@ -70,7 +70,7 @@ the scenarios of the [specification](../spec/index.md).
   `codex/setup-skill.md`, `core/prompts.ts`, `codex/mcp-server.mjs`, or
   `core/openspec.ts`; diagnosis: the committed `plugins/` is no longer a render
   of the sources; action: `make codex`, then commit `plugins/` with the sources;
-  escalation: none (`tests/codex-bundle.test.ts:322-346`).
+  escalation: none (`tests/codex-bundle.test.ts:310-337`).
 - **`codex/skills: substitution key missing from skills/<id>/SKILL.md — expected to find:`**
   — symptom: the render or the test stops on that error; diagnosis: a sentence
   pinned in `SUBSTITUTIONS` was edited in its flow skill; action: update the
@@ -93,7 +93,7 @@ the scenarios of the [specification](../spec/index.md).
   sandbox generation failed: check `git --version` and access to GitHub, which
   the upstream CLI needs to clone its skill sources; escalation: the maintainer
   when the upstream tag is missing (`scripts/sync-vendor.mjs:8-16`, `:88-103`,
-  `:163-181`).
+  `:172-210`).
 - **`mirror: package.json version <a> != vendored <b>`** — symptom:
   `scripts/check.mjs` prints that line; diagnosis: `version` was edited by hand,
   or a sync changed `generatedBy` without the mirror; action: never set

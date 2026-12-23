@@ -13,7 +13,8 @@ plugin version together.
 - The pinned CLI is the `@fission-ai/openspec` devDependency; it runs inside a
   throwaway sandbox.
 - The vendor tree is `vendor/openspec/manifest.json` plus byte-identical
-  `skills/<id>/SKILL.md`; only directories containing `SKILL.md` are collected.
+  `skills/<id>/` file trees; only directories containing `SKILL.md` are
+  collected.
 - `node scripts/sync-vendor.mjs --check` writes nothing and exits 1 on drift,
   listing each difference as `+`, `-`, or `~` followed by "Fix: make sync, then
   commit vendor/".
@@ -64,9 +65,9 @@ generate project-scoped skills from the configured workflow list.
 
 ### The vendor tree is a byte-identical copy plus a manifest
 
-Generated skill files SHALL be copied without transformation, and the manifest
-SHALL record package metadata and sorted skill ids. Only skill directories
-containing `SKILL.md` SHALL be collected.
+Generated skill files, including nested resources, SHALL be copied without
+transformation, and the manifest SHALL record package metadata and sorted skill
+ids. Only skill directories containing `SKILL.md` SHALL be collected.
 
 #### Write mode replaces the tree
 
@@ -103,14 +104,15 @@ line followed by "Fix: make sync, then commit vendor/".
 
 #### Clean tree passes
 
-- **WHEN** every committed SKILL.md is byte-equal to the generated file and the
+- **WHEN** the committed skill trees match the generated paths and bytes and the
   on-disk manifest matches the expected one
 - **THEN** the script prints "vendor/ in sync with <pkg>@<version> (<n> skills)"
   and exits 0
 
 #### Drift fails with a fix hint
 
-- **WHEN** any skill differs, is missing, is extra, or the manifest disagrees
+- **WHEN** any skill file, including a nested resource, differs, is missing, is
+  extra, or the manifest disagrees
 - **THEN** the script writes one `+`/`-`/`~` line per difference to stderr and
   exits 1 without modifying `vendor/`
 

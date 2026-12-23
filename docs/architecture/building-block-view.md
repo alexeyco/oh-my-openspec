@@ -44,13 +44,13 @@ flowchart TB
 | `index.ts`                | Entry shim for local directory installs                                                    | 2 lines             | —                                                                                                                          |
 | `opencode/`               | The OpenCode adapter: registers roles, skills, commands, the tool, and the two hooks       | 331 lines           | `tests/opencode.test.ts`, `tests/background.test.ts`                                                                       |
 | `core/`                   | Host-agnostic logic: frontmatter, role and vendor loading, prompt texts, CLI wrapper       | 558 lines           | `tests/markdown.test.ts`, `tests/roles.test.ts`, `tests/prompts.test.ts`, `tests/openspec.test.ts`, `tests/vendor.test.ts` |
-| `codex/`                  | The bundle renderer and the two programs that ship inside the bundle                       | 1 508 lines         | `tests/codex-*.test.ts`                                                                                                    |
+| `codex/`                  | The bundle renderer and the two programs that ship inside the bundle                       | 1 513 lines         | `tests/codex-*.test.ts`                                                                                                    |
 | `agents/`                 | Seven role prompts                                                                         | 7 files, 506 lines  | `tests/assets.test.ts`                                                                                                     |
 | `skills/`                 | Five flow skills                                                                           | 5 files, 569 lines  | `tests/assets.test.ts`                                                                                                     |
 | `codex/setup-skill.md`    | The source of the `$omos-setup` skill                                                      | 1 file              | `tests/codex-skills.test.ts`                                                                                               |
-| `vendor/openspec/`        | Generated: thirteen upstream skills and `manifest.json`                                    | 14 files            | `tests/assets.test.ts`, `scripts/sync-vendor.mjs --check`                                                                  |
-| `plugins/oh-my-openspec/` | Generated: the Codex bundle                                                                | 33 files            | `tests/codex-bundle.test.ts`                                                                                               |
-| `scripts/`                | Repository gates: `check.mjs`, `sync-vendor.mjs`, `check-comparison.mjs`, `spec-check.mjs` | 1 944 lines         | `tests/comparison.test.ts`, `make check`                                                                                   |
+| `vendor/openspec/`        | Generated: thirteen upstream skills with resources and `manifest.json`                     | 19 files            | `tests/assets.test.ts`, `scripts/sync-vendor.mjs --check`                                                                  |
+| `plugins/oh-my-openspec/` | Generated: the Codex bundle                                                                | 38 files            | `tests/codex-bundle.test.ts`                                                                                               |
+| `scripts/`                | Repository gates: `check.mjs`, `sync-vendor.mjs`, `check-comparison.mjs`, `spec-check.mjs` | 1 965 lines         | `tests/comparison.test.ts`, `make check`                                                                                   |
 | `tests/`                  | `node:test` suites, TypeScript through type stripping                                      | 15 files, 183 tests | `npm test`                                                                                                                 |
 
 ## 5.2 Level 2 — `core/`
@@ -91,12 +91,13 @@ plugins/oh-my-openspec/
 │   ├── install-agents.mjs        verbatim copy
 │   ├── mcp-server.mjs            copy, one import rewritten
 │   └── openspec-core.ts          verbatim copy of core/openspec.ts
-└── skills/<id>/SKILL.md          twenty: omos-init, omos-plan, omos-quick,
+├── skills/<id>/SKILL.md          twenty: omos-init, omos-plan, omos-quick,
                                   omos-apply, omos-retro, omos-archive,
                                   omos-setup, and thirteen vendored
+└── skills/<id>/references/       vendored resources where present
 ```
 
 The renderer computes all content before it touches the output directory
 (`codex/render.ts:16-18`), wipes a directory only when it already holds a bundle
-(`:265-283`), and writes every file LF-only with a trailing newline
-(`:298-309`).
+(`:269-287`), and writes generated text LF-only with a trailing newline, copying
+vendored resources byte-for-byte (`:302-315`).

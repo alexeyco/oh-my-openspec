@@ -24,7 +24,7 @@ Ordered by the cost of leaving it as it is.
    gate. The report offers an install command, which is the accepted remedy.
 
 5. **Counts in prose are not derived from the sources.** The tests pin the
-   bundle at 33 files, twenty skills, and thirteen vendored skills
+   bundle at twenty skills, including thirteen vendored skills
    (`tests/codex-bundle.test.ts:42-43`); the README and the Codex host and skill
    registration specs repeat the numbers by hand. The next upstream skill
    addition needs no code change (ADR 0001), so nothing will force the prose to
@@ -49,6 +49,6 @@ Ordered by the cost of leaving it as it is.
    matches the `task` tool and the `subagent_type` field "to cover older hosts";
    nothing records when they can be dropped.
 
-10. **The renderer's wipe guard is untested.** `codex/render.ts:265-283` refuses
+10. **The renderer's wipe guard is untested.** `codex/render.ts:269-287` refuses
     to wipe a non-empty directory that is not a bundle; no test in
     `tests/codex-bundle.test.ts` exercises that refusal.

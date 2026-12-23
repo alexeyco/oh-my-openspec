@@ -43,8 +43,8 @@ maintainer, unless an entry says the user.
   1. `codex plugin marketplace add alexeyco/oh-my-openspec` — the marketplace
      appears in `codex plugin marketplace list`.
   2. `codex plugin add oh-my-openspec@oh-my-openspec` — the plugin is listed,
-     twenty skills are visible, and the plugin cache holds exactly the 33 bundle
-     files.
+     twenty skills are visible, and the plugin cache holds the rendered bundle
+     files including the vendored skill resources.
   3. Approve the `openspec` MCP server and restart — `/mcp` shows `openspec`
      live, and a `mcp__openspec__openspec_validate` call with `cwd` set to the
      scratch repository reports about that repository, not the plugin cache.

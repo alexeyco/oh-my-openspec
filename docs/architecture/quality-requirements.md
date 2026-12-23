@@ -30,7 +30,7 @@ Each scenario is a test that exists; the names are quoted as they run under
 | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | An unparseable CLI report is `INVALID`, never a silent pass           | "returns failed=-1 on unparseable output", `tests/openspec.test.ts`                       |
 | Violations are numbered and an invalid item without details is named  | "numbers violations in INVALID reports", "flags invalid items without issue details"      |
-| The bundle tree is exactly the expected 33 files                      | "writes exactly the expected bundle tree — 33 files"                                      |
+| The bundle tree has exactly the expected files                        | "writes exactly the expected bundle tree"                                                 |
 | The comparison check reports drift and unreachable sources distinctly | `tests/comparison.test.ts`: "comparison check: core cases", "class cases", "retry policy" |
 
 ## Q4 — Upstream owns the rules
