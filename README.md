@@ -46,7 +46,7 @@ public sources checked
 | Parallel subagent implementation waves | ✅                                                   | ❌                                                      | ❌                                                                   | ❌[^8]                                                            | ❌                                             |
 | Mechanical `openspec validate` gate    | ✅                                                   | ❌[^9]                                                  | ❌[^10]                                                              | ✅                                                                | ⚠️[^11]                                        |
 | Retro                                  | ✅                                                   | ❌                                                      | ❌                                                                   | ✅[^12]                                                           | ❌                                             |
-| Published on npm                       | ✅                                                   | ❌[^13]                                                 | ✅                                                                   | ✅                                                                | ✅                                             |
+| Published on npm                       | ✅                                                   | ⚠️[^13]                                                 | ✅                                                                   | ✅                                                                | ✅                                             |
 
 [^1]:
     oso ships as a global CLI (`oso init`), not an OpenCode plugin entry —
@@ -107,14 +107,14 @@ public sources checked
 [^13]:
     [AngDrew/opencode-openspec](https://github.com/AngDrew/opencode-openspec)
     has a single commit (2026-02-01,
-    [history](https://github.com/AngDrew/opencode-openspec/commits)) and is not
-    published on npm — the registry returns 404
-    ([registry.npmjs.org/opencode-openspec](https://registry.npmjs.org/opencode-openspec)),
-    so the `npm install opencode-openspec` line in its README does not resolve.
+    [history](https://github.com/AngDrew/opencode-openspec/commits)). The
+    [npm registry](https://registry.npmjs.org/opencode-openspec) lists
+    `jacek99/opencode-openspec-plugin` as the repository for this package name.
+    Running `npm install opencode-openspec` installs that package.
 
-All cells checked 2026-10-17 against the linked public sources; the oso npm
-version was checked 2026-12-05. The omos command and skill counts of the
-self-package column were checked 2026-12-12.
+All cells checked 2026-10-17 against the linked public sources; the oso and
+`opencode-openspec` npm entries were checked 2027-01-02. The omos command and
+skill counts of the self-package column were checked 2026-12-12.
 
 <details>
 <summary>Detailed comparison</summary>
@@ -127,15 +127,15 @@ self-package column were checked 2026-12-12.
 | Validation       | Mechanical upstream `openspec validate` gate ([README](#install))                                                       | No external CLI ("no external dependencies"), regex requirement counter ([repo](https://github.com/AngDrew/opencode-openspec)) | No validate tool, only permits `openspec` bash calls ([repo](https://github.com/Octane0411/opencode-plugin-openspec))                                 | Own `/opsx-verify` (CLI status checklist + schema validate), delegates to the openspec CLI ([repo](https://github.com/moyaspace/openspec-superpowers-opencode)) | Calls the openspec CLI and reads its output, manual fallback, no separate validate command documented ([repo](https://github.com/lininn/openflow)) |
 | Commands & roles | 6 `/omos.*` commands, 7 subagent roles, 18 skills ([README](#what-you-get))                                             | 7 tools + 7 skills, no commands or subagents ([repo](https://github.com/AngDrew/opencode-openspec))                            | 1 agent, no commands/skills/subagents ([repo](https://github.com/Octane0411/opencode-plugin-openspec))                                                | 13 `/opsx-*` commands ([repo](https://github.com/moyaspace/openspec-superpowers-opencode))                                                                      | CLI + generated multi-tool skills, not OpenCode-native ([repo](https://github.com/lininn/openflow))                                                |
 | Retro            | /omos.retro — read-only run retrospective, ≤8 cited findings ([skills/omos-retro/SKILL.md](skills/omos-retro/SKILL.md)) | None ([repo](https://github.com/AngDrew/opencode-openspec))                                                                    | None ([repo](https://github.com/Octane0411/opencode-plugin-openspec))                                                                                 | Evidence-first `retrospective` artifact in the schema ([repo](https://github.com/moyaspace/openspec-superpowers-opencode))                                      | None documented ([repo](https://github.com/lininn/openflow))                                                                                       |
-| npm package      | Published ([npm](https://www.npmjs.com/package/oh-my-openspec))                                                         | Not published — registry 404[^14]                                                                                              | `opencode-plugin-openspec` v0.1.4 ([npm](https://www.npmjs.com/package/opencode-plugin-openspec))                                                     | v1.1.2 ([npm](https://www.npmjs.com/package/@moyaspace/openspec-superpowers-opencode))                                                                          | v0.5.2 ([npm](https://www.npmjs.com/package/@lininn/openflow))                                                                                     |
+| npm package      | Published ([npm](https://www.npmjs.com/package/oh-my-openspec))                                                         | v0.7.0 ([npm](https://www.npmjs.com/package/opencode-openspec))[^14]                                                           | `opencode-plugin-openspec` v0.1.4 ([npm](https://www.npmjs.com/package/opencode-plugin-openspec))                                                     | v1.2.1 ([npm](https://www.npmjs.com/package/@moyaspace/openspec-superpowers-opencode))                                                                          | v0.5.2 ([npm](https://www.npmjs.com/package/@lininn/openflow))                                                                                     |
 
 [^14]:
     [AngDrew/opencode-openspec](https://github.com/AngDrew/opencode-openspec)
     has a single commit (2026-02-01,
-    [history](https://github.com/AngDrew/opencode-openspec/commits)) and is not
-    published on npm — the registry returns 404
-    ([registry.npmjs.org/opencode-openspec](https://registry.npmjs.org/opencode-openspec)),
-    so the `npm install opencode-openspec` line in its README does not resolve.
+    [history](https://github.com/AngDrew/opencode-openspec/commits)). The
+    [npm registry](https://registry.npmjs.org/opencode-openspec) lists
+    `jacek99/opencode-openspec-plugin` as the repository for this package name.
+    Running `npm install opencode-openspec` installs that package.
 
 </details>
 

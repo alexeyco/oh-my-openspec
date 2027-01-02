@@ -14,9 +14,8 @@ the README.
   mechanical validation, and role-based planning, with the named alternatives
   linked.
 - The AngDrew/opencode-openspec column carries a footnote with two verified
-  facts: a single commit (2026-02-01) and no npm package
-  (`GET https://registry.npmjs.org/opencode-openspec` returns 404, verified
-  2026-10-17).
+  facts: a single commit (2026-02-01) and the npm package metadata pointing to a
+  different repository.
 - The README ends with the MIT license.
 
 ## Requirements
@@ -107,17 +106,15 @@ validation, and role-based planning, with the named alternatives linked.
 ### The AngDrew column carries a factual footnote
 
 The AngDrew/opencode-openspec column SHALL carry a footnote stating two verified
-facts: the repository has a single commit (2026-02-01), and the package is not
-published on npm — `GET https://registry.npmjs.org/opencode-openspec` returns
-404 (verified 2026-10-17), so the `npm install opencode-openspec` line in its
-README does not resolve. The footnote SHALL link the GitHub repo and the
-registry URL as sources.
+facts: the repository has a single commit (2026-02-01) and the npm package
+metadata identifies a different repository. The footnote SHALL link the GitHub
+repo and the registry URL as sources.
 
 #### AngDrew footnote facts
 
 - **WHEN** a reader reaches the AngDrew column
 - **THEN** the footnote states the single-commit history (2026-02-01) and the
-  npm-unpublished status (registry 404), linked to
+  repository named in the npm metadata, linked to
   https://github.com/AngDrew/opencode-openspec and
   https://registry.npmjs.org/opencode-openspec
 

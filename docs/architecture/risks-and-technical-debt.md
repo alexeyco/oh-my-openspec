@@ -40,7 +40,7 @@ Ordered by the cost of leaving it as it is.
    nothing vendored changed.
 
 8. **The comparison check is large and hand-pinned.**
-   `scripts/check-comparison.mjs` and its test are 2 876 lines, more than a
+   `scripts/check-comparison.mjs` and its test are 2 887 lines, more than a
    quarter of the repository's TypeScript and JavaScript, to check one README
    table; the expected package versions are literals in
    `.github/workflows/comparison-freshness.yml:44-46` and change by hand.

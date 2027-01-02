@@ -520,6 +520,17 @@ describe("comparison check: core cases", () => {
     assert.equal(hits[0]?.method, "GET");
   });
 
+  it("accepts an explicit empty absent list", { timeout: 20_000 }, async () => {
+    serve(cleanRoutes());
+    const readme = writeFixture("none.md", fixtureReadme({ absent: [] }));
+    const run = await runCheck(readme, reportPath("none.report.md"), {
+      ABSENT_PACKAGES: "-",
+    });
+    assert.equal(run.status, 0, run.stdout);
+    assert.equal(countRequests("/-"), 0);
+    assert.equal(countRequests("/opencode-openspec"), 0);
+  });
+
   it(
     "verifies the absent entry's 404 expectation cleanly",
     { timeout: 20_000 },

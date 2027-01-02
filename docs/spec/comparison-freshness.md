@@ -49,6 +49,11 @@ package names at the last @ and excluding the plugin's machine-owned version.
   404; a 404 verifies clean and a 200 with a `dist-tags.latest` is DRIFT
   (expected `404 (not published)`, found the version)
 
+#### Explicit empty list of absent packages
+
+- **WHEN** `ABSENT_PACKAGES` is `-` and all other expectations match
+- **THEN** the checker skips absent-package queries and claims and exits 0
+
 #### Env commit entry yields single-commit expectation
 
 - **WHEN** `SINGLE_COMMIT_REPO` reads `AngDrew/opencode-openspec@2026-02-01`
