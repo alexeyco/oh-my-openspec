@@ -34,7 +34,7 @@
 //
 // Environment seams (the defaults, and which variables each mode requires):
 //   EXPECT_PACKAGES         comma-separated name@version list (required in check mode)
-//   ABSENT_PACKAGES         comma-separated names expected to 404 (required in check mode)
+//   ABSENT_PACKAGES         comma-separated names expected to 404, or "-" for none
 //   SINGLE_COMMIT_REPO      owner/repo@YYYY-MM-DD entry (required in check mode)
 //   COMPARISON_NPM_REGISTRY npm registry base (default https://registry.npmjs.org)
 //   COMPARISON_GITHUB_API   GitHub API base (default https://api.github.com)
@@ -272,7 +272,7 @@ function parseAbsentPackages(findings) {
     "a comma-separated package name list",
     findings,
   );
-  if (value === null) return [];
+  if (value === null || value.trim() === "-") return [];
   const entries = [];
   for (const raw of splitSegments(value)) {
     if (raw === "") {

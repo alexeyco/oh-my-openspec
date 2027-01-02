@@ -70,7 +70,8 @@ maintainer, unless an entry says the user.
   GitHub and creates or updates the single `comparison-drift` issue.
 - **Steps** — for each item in the issue, update the README `## Comparison`
   cells and their dates, and update the expected values in the workflow's
-  `EXPECT_PACKAGES`, `ABSENT_PACKAGES`, and `SINGLE_COMMIT_REPO` entries.
+  `EXPECT_PACKAGES`, `ABSENT_PACKAGES`, and `SINGLE_COMMIT_REPO` entries. Use
+  `-` for `ABSENT_PACKAGES` when every package name is registered.
 - **Verify** — run the check by hand with the same three values:
 
   ```sh
